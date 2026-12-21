@@ -36,12 +36,25 @@ jobs:
 
       - name: Login to GHCR
         shell: powershell
-        run: |
-          $env:GHCR_READ_TOKEN | docker login ghcr.io `
-            --username $env:GHCR_USERNAME `
-            --password-stdin
         env:
+          GHCR_USERNAME: amolg11
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:GHCR_READ_TOKEN)) {
+            throw "GHCR_READ_TOKEN is empty or unavailable"
+          }
+
+          Write-Host "GHCR username: $env:GHCR_USERNAME"
+          Write-Host "Token received successfully"
+
+          $env:GHCR_READ_TOKEN |
+            docker login ghcr.io `
+              --username $env:GHCR_USERNAME `
+              --password-stdin
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "GHCR authentication failed"
+          }
 
       - name: Pull React image
         shell: powershell
