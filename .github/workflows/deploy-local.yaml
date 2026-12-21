@@ -12,6 +12,7 @@ permissions:
 
 env:
   KIND_CLUSTER: testdevelopment
+  GHCR_USERNAME: amolg11
 
   FRONTEND_IMAGE: ghcr.io/amolg11/first-my-app-web:latest
   BACKEND_IMAGE: ghcr.io/amolg11/user-data-backend:latest
@@ -36,11 +37,11 @@ jobs:
       - name: Login to GHCR
         shell: powershell
         run: |
-          $env:GITHUB_TOKEN | docker login ghcr.io `
-            --username $env:GITHUB_ACTOR `
+          $env:GHCR_READ_TOKEN | docker login ghcr.io `
+            --username $env:GHCR_USERNAME `
             --password-stdin
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
 
       - name: Pull React image
         shell: powershell
