@@ -1,0 +1,77 @@
+name: Deploy to Local Kubernetes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  KIND_CLUSTER: testdevelopment
+
+  FRONTEND_IMAGE: ghcr.io/amolg11/first-my-app-web:latest
+  BACKEND_IMAGE: ghcr.io/amolg11/user-data-backend:latest
+
+jobs:
+  deploy:
+    name: Deploy to Local Kind
+    runs-on: [self-hosted, Windows, X64, local-kind]
+
+    steps:
+      - name: Checkout deployment repository
+        uses: actions/checkout@v4
+
+      - name: Verify Docker and Kubernetes
+        shell: powershell
+        run: |
+          docker version
+          kind get clusters
+          kubectl get nodes
+          kubectl config current-context
+
+      - name: Login to GHCR
+        shell: powershell
+        run: |
+          $env:GITHUB_TOKEN | docker login ghcr.io `
+            --username $env:GITHUB_ACTOR `
+            --password-stdin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull React image
+        shell: powershell
+        run: |
+          docker pull $env:FRONTEND_IMAGE
+
+      - name: Pull Spring Boot image
+        shell: powershell
+        run: |
+          docker pull $env:BACKEND_IMAGE
+
+      - name: Load images into Kind
+        shell: powershell
+        run: |
+          kind load docker-image $env:FRONTEND_IMAGE --name $env:KIND_CLUSTER
+          kind load docker-image $env:BACKEND_IMAGE --name $env:KIND_CLUSTER
+
+      - name: Deploy Kubernetes resources
+        shell: powershell
+        run: |
+          kubectl apply -f frontend-service.yaml -f frontend-deployment.yaml `
+            -f backend-config.yaml -f backend-service.yaml `
+            -f backend-deployment.yaml -n devtest
+
+      - name: Verify deployments
+        shell: powershell
+        run: |
+          kubectl rollout status deployment/react-deployment -n devtest --timeout=120s
+          kubectl rollout status deployment/springboot-deployment -n devtest --timeout=120s
+
+      - name: Show Kubernetes resources
+        shell: powershell
+        run: |
+          kubectl get all -n devtest

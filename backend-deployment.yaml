@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: springboot-backend
-          image: user-data:latest
+          image: ghcr.io/amolg11/user-data-backend:latest
           imagePullPolicy: Never
           ports:
             - name: http

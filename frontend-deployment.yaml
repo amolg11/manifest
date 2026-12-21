@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: react-frontend
-          image: first-my-app:latest
+          image: ghcr.io/amolg11/first-my-app-web:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
