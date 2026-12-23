@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify Docker and Kubernetes
-        shell: powershell
+        shell: pwsh
         run: |
           docker version
           kind get clusters
@@ -35,7 +35,7 @@ jobs:
           kubectl config current-context
 
       - name: Login to GHCR
-        shell: powershell
+        shell: pwsh
         env:
           GHCR_USERNAME: amolg11
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
@@ -57,35 +57,35 @@ jobs:
           }
 
       - name: Pull React image
-        shell: powershell
+        shell: pwsh
         run: |
           docker pull $env:FRONTEND_IMAGE
 
       - name: Pull Spring Boot image
-        shell: powershell
+        shell: pwsh
         run: |
           docker pull $env:BACKEND_IMAGE
 
       - name: Load images into Kind
-        shell: powershell
+        shell: pwsh
         run: |
           kind load docker-image $env:FRONTEND_IMAGE --name $env:KIND_CLUSTER
           kind load docker-image $env:BACKEND_IMAGE --name $env:KIND_CLUSTER
 
       - name: Deploy Kubernetes resources
-        shell: powershell
+        shell: pwsh
         run: |
           kubectl apply -f frontend-service.yaml -f frontend-deployment.yaml `
             -f backend-config.yaml -f backend-service.yaml `
             -f backend-deployment.yaml -n devtest
 
       - name: Verify deployments
-        shell: powershell
+        shell: pwsh
         run: |
           kubectl rollout status deployment/react-deployment -n devtest --timeout=120s
           kubectl rollout status deployment/springboot-deployment -n devtest --timeout=120s
 
       - name: Show Kubernetes resources
-        shell: powershell
+        shell: pwsh
         run: |
           kubectl get all -n devtest
